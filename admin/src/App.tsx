@@ -4,6 +4,8 @@ import { RequireAuth } from "./auth/RequireAuth";
 import LoginPage from "./pages/auth/LoginPage";
 import { ConversationDetailPage } from "./pages/conversations/ConversationDetailPage";
 import { ConversationListPage } from "./pages/conversations/ConversationListPage";
+import FailedJobDetailPage from "./pages/failed-jobs/FailedJobDetailPage";
+import FailedJobListPage from "./pages/failed-jobs/FailedJobListPage";
 import SlackChannelListPage from "./pages/slack-channels/SlackChannelListPage";
 import SlackUserListPage from "./pages/slack-users/SlackUserListPage";
 
@@ -32,6 +34,11 @@ function App() {
               element={<SlackChannelListPage />}
             />
             <Route path="/admin/slack-users" element={<SlackUserListPage />} />
+            <Route path="/admin/failed-jobs" element={<FailedJobListPage />} />
+            <Route
+              path="/admin/failed-jobs/:uuid"
+              element={<FailedJobDetailPage />}
+            />
           </Route>
         </Routes>
       </AuthProvider>
