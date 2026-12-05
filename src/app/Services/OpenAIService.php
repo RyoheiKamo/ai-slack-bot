@@ -6,10 +6,16 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
+use Throwable;
 
 class OpenAIService
 {
     private const ENDPOINT = 'https://api.openai.com/v1/responses';
+
+    public function __construct(
+        private readonly OpenAIUsageService $usageService,
+    ) {
+    }
 
     /**
      * 会話履歴をOpenAIへ送信し、生成されたテキストを返す。
@@ -95,7 +101,47 @@ class OpenAIService
             'processing_ms' => $response->header('openai-processing-ms'),
         ]);
 
+        $this->recordUsage($response->json());
+
         return $reply;
+    }
+
+    /**
+     * レスポンスのusageを使用量ログとして保存する。
+     *
+     * ログ保存の失敗でSlackへの回答を止めないよう、例外は握りつぶして記録のみ行う。
+     *
+     * @param array<string, mixed> $response
+     */
+    private function recordUsage(array $response): void
+    {
+        $usage = $response['usage'] ?? null;
+
+        if (! is_array($usage)) {
+            Log::warning('OpenAI API returned no usage', [
+                'response_id' => $response['id'] ?? null,
+            ]);
+
+            return;
+        }
+
+        $model = $response['model'] ?? config('services.openai.model');
+        $inputTokens = (int) ($usage['input_tokens'] ?? 0);
+        $outputTokens = (int) ($usage['output_tokens'] ?? 0);
+
+        try {
+            $this->usageService->record(
+                model: is_string($model) && $model !== '' ? $model : 'unknown',
+                inputTokens: $inputTokens,
+                outputTokens: $outputTokens,
+                totalTokens: (int) ($usage['total_tokens'] ?? $inputTokens + $outputTokens),
+            );
+        } catch (Throwable $e) {
+            Log::error('Failed to record OpenAI usage', [
+                'response_id' => $response['id'] ?? null,
+                'message' => $e->getMessage(),
+            ]);
+        }
     }
 
     /**
