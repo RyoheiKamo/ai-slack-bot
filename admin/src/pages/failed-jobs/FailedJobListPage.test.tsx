@@ -85,6 +85,29 @@ describe("FailedJobListPage", () => {
     );
   });
 
+  it("does not get stuck loading when searching with unchanged conditions", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(() =>
+      Promise.resolve(listResponse()),
+    );
+
+    render(
+      <MemoryRouter>
+        <FailedJobListPage />
+      </MemoryRouter>,
+    );
+
+    await screen.findByRole("link", { name: "ProcessSlackMessageJob" });
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "検索" }));
+    await user.click(screen.getByRole("button", { name: "クリア" }));
+
+    expect(screen.queryByText("読み込み中...")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "ProcessSlackMessageJob" }),
+    ).toBeInTheDocument();
+  });
+
   it("shows error message when fetch fails", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(json(500));
 

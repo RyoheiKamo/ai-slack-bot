@@ -13,12 +13,14 @@ export default function SlackUserListPage() {
   const [slackUsers, setSlackUsers] = useState<SlackUser[]>([]);
   const page = Number(searchParams.get("page") ?? "1");
   const [meta, setMeta] = useState<SlackUserListMeta | null>(null);
-  const [loading, setLoading] = useState(true);
+  // 取得が完了した検索条件。現在の条件と一致しなければ読み込み中とみなす
+  const requestKey = JSON.stringify([page, appliedSlackUserId, appliedDisplayName]);
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const loading = loadedKey !== requestKey;
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setLoading(true);
-    setError(null);
+    let cancelled = false;
 
     fetchSlackUsers({
       page,
@@ -26,18 +28,25 @@ export default function SlackUserListPage() {
       displayName: appliedDisplayName,
     })
       .then((response) => {
+        if (cancelled) return;
+        setError(null);
         setSlackUsers(response.data);
         setMeta(response.meta);
       })
       .catch(() => {
+        if (cancelled) return;
         setSlackUsers([]);
         setMeta(null);
         setError("Slackユーザー一覧の取得に失敗しました。");
       })
       .finally(() => {
-        setLoading(false);
+        if (!cancelled) setLoadedKey(requestKey);
       });
-  }, [page, appliedSlackUserId, appliedDisplayName]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [requestKey, page, appliedSlackUserId, appliedDisplayName]);
 
   const handleSearch = () => {
     const params = new URLSearchParams();
