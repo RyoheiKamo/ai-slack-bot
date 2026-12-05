@@ -3,13 +3,18 @@
 namespace Tests\Feature;
 
 use App\Services\OpenAIService;
+use App\Services\OpenAIUsageService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
+use Mockery;
 use RuntimeException;
 use Tests\TestCase;
 
 class OpenAIServiceTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -162,5 +167,126 @@ class OpenAIServiceTest extends TestCase
                 'content' => 'PHPとは？',
             ],
         ]);
+    }
+
+    public function test_generate_reply_records_usage(): void
+    {
+        Http::fake([
+            'https://api.openai.com/v1/responses' => Http::response(
+                $this->successResponse(usage: [
+                    'input_tokens' => 1200,
+                    'output_tokens' => 300,
+                    'total_tokens' => 1500,
+                ]),
+                200
+            ),
+        ]);
+
+        app(OpenAIService::class)->generateReply([
+            ['role' => 'user', 'content' => 'PHPとは？'],
+        ]);
+
+        $this->assertDatabaseCount('openai_usage_logs', 1);
+        $this->assertDatabaseHas('openai_usage_logs', [
+            'model' => 'gpt-test',
+            'input_tokens' => 1200,
+            'output_tokens' => 300,
+            'total_tokens' => 1500,
+        ]);
+    }
+
+    public function test_generate_reply_does_not_record_usage_when_usage_is_missing(): void
+    {
+        Http::fake([
+            'https://api.openai.com/v1/responses' => Http::response(
+                $this->successResponse(),
+                200
+            ),
+        ]);
+
+        $reply = app(OpenAIService::class)->generateReply([
+            ['role' => 'user', 'content' => 'PHPとは？'],
+        ]);
+
+        $this->assertSame('PHPはプログラミング言語です。', $reply);
+        $this->assertDatabaseCount('openai_usage_logs', 0);
+    }
+
+    public function test_generate_reply_does_not_record_usage_when_request_fails(): void
+    {
+        Http::fake([
+            'https://api.openai.com/v1/responses' => Http::response([
+                'error' => ['code' => 'rate_limit_exceeded'],
+                'usage' => ['input_tokens' => 1, 'output_tokens' => 1, 'total_tokens' => 2],
+            ], 429),
+        ]);
+
+        try {
+            app(OpenAIService::class)->generateReply([
+                ['role' => 'user', 'content' => 'PHPとは？'],
+            ]);
+            $this->fail('RuntimeException was not thrown.');
+        } catch (RuntimeException) {
+            // expected
+        }
+
+        $this->assertDatabaseCount('openai_usage_logs', 0);
+    }
+
+    public function test_generate_reply_returns_reply_even_if_usage_recording_fails(): void
+    {
+        Http::fake([
+            'https://api.openai.com/v1/responses' => Http::response(
+                $this->successResponse(usage: [
+                    'input_tokens' => 10,
+                    'output_tokens' => 5,
+                    'total_tokens' => 15,
+                ]),
+                200
+            ),
+        ]);
+
+        $usageService = Mockery::mock(OpenAIUsageService::class);
+        $usageService->shouldReceive('record')
+            ->once()
+            ->andThrow(new RuntimeException('DB error'));
+
+        $this->app->instance(OpenAIUsageService::class, $usageService);
+
+        $reply = app(OpenAIService::class)->generateReply([
+            ['role' => 'user', 'content' => 'PHPとは？'],
+        ]);
+
+        $this->assertSame('PHPはプログラミング言語です。', $reply);
+    }
+
+    /**
+     * @param array<string, int>|null $usage
+     * @return array<string, mixed>
+     */
+    private function successResponse(?array $usage = null): array
+    {
+        $response = [
+            'id' => 'resp_test',
+            'status' => 'completed',
+            'model' => 'gpt-test',
+            'output' => [
+                [
+                    'type' => 'message',
+                    'content' => [
+                        [
+                            'type' => 'output_text',
+                            'text' => 'PHPはプログラミング言語です。',
+                        ],
+                    ],
+                ],
+            ],
+        ];
+
+        if ($usage !== null) {
+            $response['usage'] = $usage;
+        }
+
+        return $response;
     }
 }
