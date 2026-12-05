@@ -5,12 +5,20 @@ namespace Tests\Feature\Admin;
 use App\Models\Conversation;
 use App\Models\ConversationMessage;
 use App\Models\SlackUser;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class SlackUserApiTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(User::factory()->create(), 'web');
+    }
 
     public function test_slack_user_list_can_be_fetched(): void
     {

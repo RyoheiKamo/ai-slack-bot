@@ -1,3 +1,4 @@
+import { apiFetch } from "./client";
 import type {
   ConversationDetail,
   ConversationListResponse,
@@ -26,7 +27,7 @@ export async function fetchConversations({
     params.set("thread_ts", threadTs);
   }
 
-  const response = await fetch(
+  const response = await apiFetch(
     `/api/admin/conversations?${params.toString()}`,
     {
       headers: {
@@ -45,7 +46,7 @@ export async function fetchConversations({
 export async function fetchConversationDetail(
   id: string,
 ): Promise<{ data: ConversationDetail }> {
-  const response = await fetch(`/api/admin/conversations/${id}`, {
+  const response = await apiFetch(`/api/admin/conversations/${id}`, {
     headers: {
       Accept: "application/json",
     },

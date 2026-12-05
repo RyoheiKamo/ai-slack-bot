@@ -3,12 +3,20 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\SlackChannel;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class SlackChannelApiTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(User::factory()->create(), 'web');
+    }
 
     public function test_slack_channel_list_can_be_fetched(): void
     {

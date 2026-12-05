@@ -3,12 +3,20 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\Conversation;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ConversationApiTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(User::factory()->create(), 'web');
+    }
 
     public function test_conversation_list_can_be_fetched(): void
     {
