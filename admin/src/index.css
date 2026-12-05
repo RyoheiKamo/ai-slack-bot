@@ -292,3 +292,59 @@ article small {
   margin: 0;
   color: #c62828;
 }
+
+.admin-nav {
+  display: flex;
+  gap: 16px;
+  margin-right: auto;
+}
+
+.admin-nav a {
+  color: #555;
+  text-decoration: none;
+}
+
+.admin-nav a.active {
+  color: #222;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.exception-summary {
+  max-width: 480px;
+  text-align: left;
+  word-break: break-word;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.action-buttons button {
+  margin: 0;
+}
+
+button.danger {
+  color: #c62828;
+}
+
+.notice {
+  padding: 12px 16px;
+  background: #e8f5e9;
+  border-radius: 4px;
+}
+
+.code-block {
+  max-height: 480px;
+  overflow: auto;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 12px;
+  text-align: left;
+  white-space: pre;
+}

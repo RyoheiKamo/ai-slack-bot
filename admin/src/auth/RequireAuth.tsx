@@ -1,4 +1,4 @@
-import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "./useAuth";
 
 /**
@@ -25,6 +25,12 @@ export function RequireAuth() {
     <>
       <header className="admin-header">
         <strong>AI Slack Bot 管理画面</strong>
+        <nav className="admin-nav">
+          <NavLink to="/admin/conversations">会話履歴</NavLink>
+          <NavLink to="/admin/slack-users">Slackユーザー</NavLink>
+          <NavLink to="/admin/slack-channels">Slackチャンネル</NavLink>
+          <NavLink to="/admin/failed-jobs">失敗ジョブ</NavLink>
+        </nav>
         <div className="admin-header-user">
           <span>{state.user.name}</span>
           <button type="button" onClick={() => void logout()}>

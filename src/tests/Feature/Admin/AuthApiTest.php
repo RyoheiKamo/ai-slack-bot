@@ -128,6 +128,8 @@ class AuthApiTest extends TestCase
             'conversation detail' => ['/api/admin/conversations/1'],
             'slack channels' => ['/api/admin/slack-channels'],
             'slack users' => ['/api/admin/slack-users'],
+            'failed jobs' => ['/api/admin/failed-jobs'],
+            'failed job detail' => ['/api/admin/failed-jobs/9b2f6c1e-0000-4000-8000-000000000000'],
         ];
     }
 
@@ -143,6 +145,19 @@ class AuthApiTest extends TestCase
     {
         $this->withHeaders(self::SPA_HEADERS)
             ->postJson('/api/admin/logout')
+            ->assertUnauthorized();
+    }
+
+    public function test_failed_job_mutations_require_authentication(): void
+    {
+        $uuid = '9b2f6c1e-0000-4000-8000-000000000000';
+
+        $this->withHeaders(self::SPA_HEADERS)
+            ->postJson("/api/admin/failed-jobs/{$uuid}/retry")
+            ->assertUnauthorized();
+
+        $this->withHeaders(self::SPA_HEADERS)
+            ->deleteJson("/api/admin/failed-jobs/{$uuid}")
             ->assertUnauthorized();
     }
 }
