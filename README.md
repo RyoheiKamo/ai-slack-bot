@@ -10,11 +10,42 @@
 
 ## Startup
 
-docker compose up -d
+```bash
+docker compose up -d --build
+```
 
 ## URL
 
 http://localhost:8080
+
+## コンテナ構成
+
+| サービス | 役割 | コマンド |
+|---|---|---|
+| `app` | PHP-FPM（nginx 経由で HTTP リクエストを処理） | `php-fpm` |
+| `queue-worker` | キューワーカー（Slack メッセージ処理・会話履歴の永続化） | `php artisan queue:work --tries=3 --timeout=90 --max-time=3600` |
+| `scheduler` | 定期処理（5 分ごとに非アクティブな会話を DB へ永続化） | `php artisan schedule:work` |
+| `nginx` | Web サーバー（`localhost:8080`） | — |
+| `mysql` / `redis` | データベース / キュー・会話履歴 | — |
+
+- `app` / `queue-worker` / `scheduler` は同じイメージ（`ai-slack-bot-php:local`）を共有します
+- PHP 系コンテナは MySQL / Redis のヘルスチェックが通ってから起動し、異常終了時は自動で再起動します
+- キューワーカーの `--timeout`（90 秒）は `config/queue.php` の `retry_after`（120 秒）より短くしてください。同じジョブが二重実行されるのを防ぐためです
+
+### コード変更後のワーカー反映
+
+`queue:work` は起動時のコードをメモリに保持するため、PHP コードを変更したらワーカーを再起動してください（スケジューラは毎分新しいプロセスで実行されるため不要です）。
+
+```bash
+docker compose restart queue-worker
+```
+
+### ログの確認
+
+```bash
+docker compose logs -f queue-worker scheduler
+```
+
 ## 管理画面
 
 管理API（`/api/admin/*`）は Laravel Sanctum の SPA 認証（Cookie セッション）で保護されています。
