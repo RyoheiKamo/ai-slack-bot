@@ -1,3 +1,4 @@
+import { apiFetch } from "./client";
 import type { SlackChannelListResponse } from "../types/slackChannel";
 
 type FetchSlackChannelsParams = {
@@ -25,7 +26,7 @@ export async function fetchSlackChannels(
 
   const query = searchParams.toString();
 
-  const response = await fetch(
+  const response = await apiFetch(
     `/api/admin/slack-channels${query ? `?${query}` : ""}`,
     {
       headers: {

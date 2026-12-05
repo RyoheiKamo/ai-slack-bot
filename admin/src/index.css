@@ -249,3 +249,46 @@ article small {
 .pagination-buttons button {
   margin: 0;
 }
+
+.admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 32px;
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+}
+
+.admin-header-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-header-user button {
+  margin: 0;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 360px;
+}
+
+.login-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.login-form input {
+  margin: 0;
+}
+
+.login-form [role="alert"] {
+  margin: 0;
+  color: #c62828;
+}

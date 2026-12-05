@@ -1,3 +1,4 @@
+import { apiFetch } from "./client";
 import type { SlackUserListResponse } from "../types/slackUser";
 
 type FetchSlackUsersParams = {
@@ -25,7 +26,7 @@ export async function fetchSlackUsers(
 
   const query = searchParams.toString();
 
-  const response = await fetch(
+  const response = await apiFetch(
     `/api/admin/slack-users${query ? `?${query}` : ""}`,
     {
       headers: {
