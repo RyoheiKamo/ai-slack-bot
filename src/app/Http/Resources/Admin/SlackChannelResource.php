@@ -2,9 +2,13 @@
 
 namespace App\Http\Resources\Admin;
 
+use App\Models\SlackChannel;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin SlackChannel
+ */
 class SlackChannelResource extends JsonResource
 {
     public function toArray(Request $request): array

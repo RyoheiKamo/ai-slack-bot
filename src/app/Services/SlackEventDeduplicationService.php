@@ -23,6 +23,7 @@ class SlackEventDeduplicationService
             'NX'
         );
 
-        return $result === true || $result === 'OK';
+        // phpredis は true/false、predis は Status('OK')/null を返すため真偽値で判定する
+        return (bool) $result;
     }
 }

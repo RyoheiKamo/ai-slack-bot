@@ -2,9 +2,13 @@
 
 namespace App\Http\Resources\Admin;
 
+use App\Models\Conversation;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin Conversation
+ */
 class ConversationDetailResource extends JsonResource
 {
     public function toArray(Request $request): array
@@ -19,7 +23,7 @@ class ConversationDetailResource extends JsonResource
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
             'messages' => $this->messages->map(
-                fn($message) => [
+                fn ($message) => [
                     'id' => $message->id,
                     'message_id' => $message->message_id,
                     'role' => $message->role,
