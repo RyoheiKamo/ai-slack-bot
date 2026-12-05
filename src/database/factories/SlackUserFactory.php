@@ -2,10 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Models\SlackUser;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\SlackUser>
+ * @extends Factory<SlackUser>
  */
 class SlackUserFactory extends Factory
 {
@@ -18,7 +19,7 @@ class SlackUserFactory extends Factory
             ->dateTimeBetween($firstUsedAt, 'now');
 
         return [
-            'slack_user_id' => 'U' . fake()->unique()->numerify('########'),
+            'slack_user_id' => 'U'.fake()->unique()->numerify('########'),
             'display_name' => fake()->userName(),
             'real_name' => fake()->name(),
             'first_used_at' => $firstUsedAt,

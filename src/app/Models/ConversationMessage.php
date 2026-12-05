@@ -23,6 +23,9 @@ class ConversationMessage extends Model
         'message_created_at' => 'datetime',
     ];
 
+    /**
+     * @return BelongsTo<Conversation, $this>
+     */
     public function conversation(): BelongsTo
     {
         return $this->belongsTo(
@@ -30,6 +33,9 @@ class ConversationMessage extends Model
         );
     }
 
+    /**
+     * @return BelongsTo<SlackUser, $this>
+     */
     public function slackUser(): BelongsTo
     {
         return $this->belongsTo(

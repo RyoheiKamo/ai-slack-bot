@@ -26,7 +26,7 @@ class AppServiceProvider extends ServiceProvider
         // 管理画面ログインの総当たり対策（メールアドレス+IP単位で1分5回まで）
         RateLimiter::for('admin-login', function (Request $request) {
             return Limit::perMinute(5)->by(
-                Str::lower((string) $request->input('email')) . '|' . $request->ip()
+                Str::lower((string) $request->input('email')).'|'.$request->ip()
             );
         });
     }

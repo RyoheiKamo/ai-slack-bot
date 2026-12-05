@@ -260,8 +260,8 @@ class ConversationApiTest extends TestCase
 
         $response = $this->getJson(
             '/api/admin/conversations'
-                . '?channel=C111111'
-                . '&thread_ts=1757390000.111111'
+                .'?channel=C111111'
+                .'&thread_ts=1757390000.111111'
         );
 
         $response

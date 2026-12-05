@@ -34,3 +34,19 @@ cd admin && npm install && npm run dev
 ```
 
 http://localhost:5173/admin にアクセスし、作成したユーザーでログインします。
+
+## 品質チェック
+
+CI（GitHub Actions）では以下を実行します。ローカルでも同じコマンドで確認できます。
+
+```bash
+docker compose exec app composer lint      # Pint（コードスタイル）
+docker compose exec app composer analyse   # PHPStan / Larastan（level 5）
+docker compose exec app php artisan test
+```
+
+```bash
+cd admin && npm run lint -- --deny-warnings && npx vitest run && npm run build
+```
+
+コードスタイルの自動修正は `docker compose exec app ./vendor/bin/pint` です。

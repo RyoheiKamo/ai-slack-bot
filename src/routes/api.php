@@ -1,11 +1,11 @@
 <?php
 
-use App\Http\Controllers\SlackEventController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\ConversationController;
 use App\Http\Controllers\Admin\FailedJobController;
 use App\Http\Controllers\Admin\SlackChannelController;
 use App\Http\Controllers\Admin\SlackUserController;
+use App\Http\Controllers\SlackEventController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/slack/events', [SlackEventController::class, 'handle']);

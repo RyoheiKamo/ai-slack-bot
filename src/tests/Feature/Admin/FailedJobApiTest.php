@@ -21,7 +21,7 @@ class FailedJobApiTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $overrides
+     * @param  array<string, mixed>  $overrides
      */
     private function createFailedJob(array $overrides = []): string
     {
@@ -130,7 +130,7 @@ class FailedJobApiTest extends TestCase
 
     public function test_failed_job_detail_returns_404_when_not_found(): void
     {
-        $this->getJson('/api/admin/failed-jobs/' . Str::uuid())
+        $this->getJson('/api/admin/failed-jobs/'.Str::uuid())
             ->assertNotFound();
     }
 
@@ -151,7 +151,7 @@ class FailedJobApiTest extends TestCase
     {
         Queue::fake();
 
-        $this->postJson('/api/admin/failed-jobs/' . Str::uuid() . '/retry')
+        $this->postJson('/api/admin/failed-jobs/'.Str::uuid().'/retry')
             ->assertNotFound();
 
         $this->assertCount(0, Queue::pushedRaw());
@@ -171,7 +171,7 @@ class FailedJobApiTest extends TestCase
 
     public function test_delete_returns_404_when_not_found(): void
     {
-        $this->deleteJson('/api/admin/failed-jobs/' . Str::uuid())
+        $this->deleteJson('/api/admin/failed-jobs/'.Str::uuid())
             ->assertNotFound();
     }
 }

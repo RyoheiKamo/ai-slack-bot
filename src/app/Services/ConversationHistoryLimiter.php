@@ -5,7 +5,7 @@ namespace App\Services;
 class ConversationHistoryLimiter
 {
     /**
-     * @param array<int, array{role: string, content: string}> $messages
+     * @param  array<int, array{role: string, content: string}>  $messages
      * @return array<int, array{role: string, content: string}>
      */
     public function limit(array $messages): array

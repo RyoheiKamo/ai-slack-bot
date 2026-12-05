@@ -13,7 +13,10 @@ export default function FailedJobListPage() {
   const [queue, setQueue] = useState(appliedQueue);
   const [failedJobs, setFailedJobs] = useState<FailedJob[]>([]);
   const [meta, setMeta] = useState<FailedJobListMeta | null>(null);
-  const [loading, setLoading] = useState(true);
+  // 取得が完了した検索条件。現在の条件と一致しなければ読み込み中とみなす
+  const requestKey = JSON.stringify([page, appliedQueue]);
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const loading = loadedKey !== requestKey;
   const [error, setError] = useState<string | null>(null);
   const notice = (location.state as { notice?: string } | null)?.notice ?? null;
 
@@ -34,18 +37,13 @@ export default function FailedJobListPage() {
         setError("失敗ジョブ一覧の取得に失敗しました。");
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setLoadedKey(requestKey);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [page, appliedQueue]);
-
-  const updateParams = (params: URLSearchParams) => {
-    setLoading(true);
-    setSearchParams(params);
-  };
+  }, [requestKey, page, appliedQueue]);
 
   const handleSearch = () => {
     const params = new URLSearchParams();
@@ -55,18 +53,18 @@ export default function FailedJobListPage() {
     }
 
     params.set("page", "1");
-    updateParams(params);
+    setSearchParams(params);
   };
 
   const handleClear = () => {
     setQueue("");
-    updateParams(new URLSearchParams({ page: "1" }));
+    setSearchParams(new URLSearchParams({ page: "1" }));
   };
 
   const handlePageChange = (newPage: number) => {
     const params = new URLSearchParams(searchParams);
     params.set("page", String(newPage));
-    updateParams(params);
+    setSearchParams(params);
   };
 
   const dismissNotice = () => {

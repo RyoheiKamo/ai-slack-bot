@@ -9,7 +9,7 @@ class ConversationFactory extends Factory
     public function definition(): array
     {
         return [
-            'channel' => 'C' . fake()->numerify('########'),
+            'channel' => 'C'.fake()->numerify('########'),
             'thread_ts' => sprintf(
                 '%d.%06d',
                 fake()->numberBetween(1700000000, 1900000000),

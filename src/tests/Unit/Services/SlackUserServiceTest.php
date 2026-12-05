@@ -13,7 +13,7 @@ class SlackUserServiceTest extends TestCase
 
     public function test_creates_new_slack_user_when_not_exists(): void
     {
-        $service = new SlackUserService();
+        $service = new SlackUserService;
 
         $slackUser = $service->findOrCreate(
             'U12345678',
@@ -49,7 +49,7 @@ class SlackUserServiceTest extends TestCase
             'last_used_at' => $oldLastUsedAt,
         ]);
 
-        $service = new SlackUserService();
+        $service = new SlackUserService;
 
         $result = $service->findOrCreate(
             'U12345678',
@@ -97,7 +97,7 @@ class SlackUserServiceTest extends TestCase
             'last_used_at' => $oldLastUsedAt,
         ]);
 
-        $service = new SlackUserService();
+        $service = new SlackUserService;
 
         $result = $service->findOrCreate(
             'U12345678',
@@ -141,7 +141,7 @@ class SlackUserServiceTest extends TestCase
                 ->startOfSecond(),
         ]);
 
-        $service = new SlackUserService();
+        $service = new SlackUserService;
 
         $result = $service->findOrCreate(
             'U12345678',

@@ -16,12 +16,14 @@ export default function SlackChannelListPage() {
   const [slackChannels, setSlackChannels] = useState<SlackChannel[]>([]);
   const [meta, setMeta] = useState<SlackChannelListMeta | null>(null);
   const page = Number(searchParams.get("page") ?? "1");
-  const [loading, setLoading] = useState(true);
+  // 取得が完了した検索条件。現在の条件と一致しなければ読み込み中とみなす
+  const requestKey = JSON.stringify([page, appliedSlackChannelId, appliedName]);
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const loading = loadedKey !== requestKey;
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setLoading(true);
-    setError(null);
+    let cancelled = false;
 
     fetchSlackChannels({
       page,
@@ -29,18 +31,25 @@ export default function SlackChannelListPage() {
       name: appliedName,
     })
       .then((response) => {
+        if (cancelled) return;
+        setError(null);
         setSlackChannels(response.data);
         setMeta(response.meta);
       })
       .catch(() => {
+        if (cancelled) return;
         setSlackChannels([]);
         setMeta(null);
         setError("Slackチャンネル一覧の取得に失敗しました。");
       })
       .finally(() => {
-        setLoading(false);
+        if (!cancelled) setLoadedKey(requestKey);
       });
-  }, [page, appliedSlackChannelId, appliedName]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [requestKey, page, appliedSlackChannelId, appliedName]);
 
   const handleSearch = () => {
     const params = new URLSearchParams();

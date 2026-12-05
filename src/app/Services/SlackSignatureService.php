@@ -10,14 +10,14 @@ class SlackSignatureService
         string $body
     ): bool {
 
-        if (!$timestamp || !$signature) {
+        if (! $timestamp || ! $signature) {
             return false;
         }
 
         /*
          * リプレイ攻撃防止
          */
-        if (abs(time() - (int)$timestamp) > 60 * 5) {
+        if (abs(time() - (int) $timestamp) > 60 * 5) {
             return false;
         }
 
@@ -27,7 +27,7 @@ class SlackSignatureService
             $body
         );
 
-        $expected = 'v0=' . hash_hmac(
+        $expected = 'v0='.hash_hmac(
             'sha256',
             $baseString,
             config('services.slack.signing_secret')

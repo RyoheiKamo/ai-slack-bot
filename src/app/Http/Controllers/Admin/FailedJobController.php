@@ -24,8 +24,7 @@ class FailedJobController extends Controller
 
     public function __construct(
         private readonly FailedJobProviderInterface $failer,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
