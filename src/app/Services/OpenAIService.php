@@ -14,13 +14,12 @@ class OpenAIService
 
     public function __construct(
         private readonly OpenAIUsageService $usageService,
-    ) {
-    }
+    ) {}
 
     /**
      * 会話履歴をOpenAIへ送信し、生成されたテキストを返す。
      *
-     * @param array<int, array<string, mixed>> $messages
+     * @param  array<int, array<string, mixed>>  $messages
      */
     public function generateReply(array $messages): string
     {
@@ -111,7 +110,7 @@ class OpenAIService
      *
      * ログ保存の失敗でSlackへの回答を止めないよう、例外は握りつぶして記録のみ行う。
      *
-     * @param array<string, mixed> $response
+     * @param  array<string, mixed>  $response
      */
     private function recordUsage(array $response): void
     {
@@ -150,7 +149,7 @@ class OpenAIService
      *
      * created_at 等のアプリ内部用データはOpenAIへ送信しない。
      *
-     * @param array<int, array<string, mixed>> $messages
+     * @param  array<int, array<string, mixed>>  $messages
      * @return array<int, array{role: string, content: string}>
      */
     private function normalizeMessages(array $messages): array
@@ -185,7 +184,7 @@ class OpenAIService
     /**
      * Responses APIのoutput配列から全output_textを抽出する。
      *
-     * @param array<string, mixed> $response
+     * @param  array<string, mixed>  $response
      */
     private function extractOutputText(array $response): string
     {
@@ -219,23 +218,17 @@ class OpenAIService
     {
         return match ($errorCode) {
             'insufficient_quota',
-            'credit_balance_exhausted'
-            => '現在OpenAI APIの利用枠が不足しています。管理者へお問い合わせください。',
+            'credit_balance_exhausted' => '現在OpenAI APIの利用枠が不足しています。管理者へお問い合わせください。',
 
-            'invalid_api_key'
-            => 'OpenAI APIキーが正しく設定されていません。管理者へお問い合わせください。',
+            'invalid_api_key' => 'OpenAI APIキーが正しく設定されていません。管理者へお問い合わせください。',
 
-            'rate_limit_exceeded'
-            => '現在アクセスが集中しています。しばらくしてから再度お試しください。',
+            'rate_limit_exceeded' => '現在アクセスが集中しています。しばらくしてから再度お試しください。',
 
-            'context_length_exceeded'
-            => '送信内容が長すぎます。入力内容を短くして再度お試しください。',
+            'context_length_exceeded' => '送信内容が長すぎます。入力内容を短くして再度お試しください。',
 
-            'model_not_found'
-            => '指定されたAIモデルが利用できません。管理者へお問い合わせください。',
+            'model_not_found' => '指定されたAIモデルが利用できません。管理者へお問い合わせください。',
 
-            default
-            => 'OpenAI APIで予期しないエラーが発生しました。しばらくしてから再度お試しください。',
+            default => 'OpenAI APIで予期しないエラーが発生しました。しばらくしてから再度お試しください。',
         };
     }
 }

@@ -389,7 +389,7 @@ class ConversationServiceTest extends TestCase
         $slackMessageService = Mockery::mock(SlackMessageService::class);
         $slackUserService = Mockery::mock(SlackUserService::class);
 
-        $slackUser = new SlackUser();
+        $slackUser = new SlackUser;
         $slackUser->id = $slackUserDbId;
         $slackUser->slack_user_id = $slackUserId;
 
@@ -472,7 +472,7 @@ class ConversationServiceTest extends TestCase
             SlackUserService::class
         );
 
-        $slackUser = new SlackUser();
+        $slackUser = new SlackUser;
         $slackUser->id = $slackUserDbId;
         $slackUser->slack_user_id = $slackUserId;
 

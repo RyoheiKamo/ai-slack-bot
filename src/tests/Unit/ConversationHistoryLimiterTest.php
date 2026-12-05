@@ -16,7 +16,7 @@ class ConversationHistoryLimiterTest extends TestCase
 
         Config::set('openai.max_history_tokens', 10);
 
-        $this->service = new ConversationHistoryLimiter();
+        $this->service = new ConversationHistoryLimiter;
     }
 
     public function test_returns_all_messages_when_within_token_limit(): void

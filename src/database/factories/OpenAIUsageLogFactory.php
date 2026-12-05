@@ -2,10 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Models\OpenAIUsageLog;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\OpenAIUsageLog>
+ * @extends Factory<OpenAIUsageLog>
  */
 class OpenAIUsageLogFactory extends Factory
 {

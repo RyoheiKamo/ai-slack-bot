@@ -106,7 +106,7 @@ class SlackSignatureServiceTest extends TestCase
             $body
         );
 
-        return 'v0=' . hash_hmac(
+        return 'v0='.hash_hmac(
             'sha256',
             $baseString,
             'test-signing-secret'

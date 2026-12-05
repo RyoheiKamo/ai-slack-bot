@@ -261,7 +261,7 @@ class OpenAIServiceTest extends TestCase
     }
 
     /**
-     * @param array<string, int>|null $usage
+     * @param  array<string, int>|null  $usage
      * @return array<string, mixed>
      */
     private function successResponse(?array $usage = null): array

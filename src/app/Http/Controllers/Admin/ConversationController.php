@@ -49,8 +49,7 @@ class ConversationController extends Controller
     public function show(Conversation $conversation): JsonResponse
     {
         $conversation->load([
-            'messages' => fn($query) =>
-            $query->orderBy('message_created_at'),
+            'messages' => fn ($query) => $query->orderBy('message_created_at'),
             'latestMessage',
             'firstMessage',
         ]);

@@ -262,7 +262,7 @@ class ChatHistoryService
      */
     private function parseConversationKey(string $key): ?array
     {
-        $prefix = self::KEY_PREFIX . ':';
+        $prefix = self::KEY_PREFIX.':';
 
         if (! str_starts_with($key, $prefix)) {
             return null;
