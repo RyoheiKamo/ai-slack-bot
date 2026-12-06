@@ -118,6 +118,6 @@ http://localhost:5173/admin を開き、作成したユーザーでログイン�
 | [docs/architecture.md](docs/architecture.md) | 処理の流れ、Redis のデータ構造、DB テーブル、主要クラス |
 | [docs/slack-app-setup.md](docs/slack-app-setup.md) | Slack アプリの作成とローカル環境への接続 |
 | [docs/admin-api.md](docs/admin-api.md) | 管理 API のリファレンス（認証・エンドポイント） |
-| [docs/operations.md](docs/operations.md) | 運用手順（ログ、キュー、失敗ジョブ、スケジューラ、トラブルシューティング） |
+| [docs/operations.md](docs/operations.md) | 運用手順（ログ、キュー、失敗ジョブ、スケジューラ、セキュリティ・脆弱性対策、トラブルシューティング） |
 | [docs/development.md](docs/development.md) | 開発の進め方（ディレクトリ構成、テスト、品質チェック、CI） |
 | [admin/README.md](admin/README.md) | 管理画面（React）の構成と開発方法 |
