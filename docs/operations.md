@@ -105,6 +105,53 @@ ORDER BY day DESC;
 docker compose exec mysql mysql -u laravel -ppassword ai_slack_bot
 ```
 
+## セキュリティ・脆弱性対策
+
+### 依存パッケージ
+
+| 対象 | 確認方法 | 自動化 |
+|---|---|---|
+| PHP パッケージ | `docker compose exec app composer audit` | CI で毎回・毎週チェック、Dependabot が週次で更新 PR |
+| 管理画面の npm パッケージ | `cd admin && npm audit` | CI で毎回・毎週チェック（high 以上で失敗）、Dependabot が週次で更新 PR |
+| GitHub Actions | — | Dependabot が月次で更新 PR |
+
+脆弱性が見つかったら、修正版への更新で解消します。
+
+```bash
+docker compose exec app composer update <パッケージ名> --with-dependencies
+```
+
+```bash
+cd admin && npm audit fix
+```
+
+### PHP 本体・ミドルウェア
+
+PHP のイメージは `php:8.3-fpm`（8.3 系の最新パッチ）を使っています。**PHP のセキュリティ修正は、イメージを取り直して再ビルドしないと反映されません。** 月に 1 回程度、次を実行してください。
+
+```bash
+docker compose build --pull
+```
+
+```bash
+docker compose pull nginx mysql redis
+```
+
+```bash
+docker compose up -d
+```
+
+`docker compose exec app php -v` で反映されたバージョンを確認できます。PHP 8.3 のセキュリティサポートは 2027 年 12 月までです。それまでに 8.4 以降へ上げる計画を立ててください。
+
+### サーバー設定
+
+| 設定 | 場所 | 内容 |
+|---|---|---|
+| PHP | `docker/php/conf.d/zz-security.ini` | `expose_php=Off`（バージョンを出さない）、`display_errors=Off`（エラー内容をレスポンスに出さない）、`allow_url_include=Off`、アップロードサイズの上限 |
+| nginx | `docker/nginx/default.conf` | `server_tokens off`、`X-Content-Type-Options` / `X-Frame-Options` / `Referrer-Policy` ヘッダー、`index.php` 以外の PHP は 404、ドットファイル（`.env`、`.git` など）は 403 |
+
+本番で HTTPS を使う場合は、TLS を終端する場所（ロードバランサーなど）で `Strict-Transport-Security` ヘッダーを付け、`.env` で `SESSION_SECURE_COOKIE=true` を設定してください。あわせて `APP_ENV=production`、`APP_DEBUG=false` にしてください（`APP_DEBUG=true` だと例外の詳細が画面に出ます）。
+
 ## トラブルシューティング
 
 ### メンションしても返信がない
