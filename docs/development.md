@@ -69,11 +69,13 @@ CI と同じチェックをローカルで実行できます。
 
 | ジョブ | 内容 |
 |---|---|
-| `backend-quality` | `composer validate`、Pint、PHPStan |
+| `backend-quality` | `composer validate`、`composer audit`、Pint、PHPStan |
 | `backend-test` | MySQL / Redis を立てて migrate と PHPUnit |
-| `admin` | oxlint、Vitest、型チェックとビルド |
+| `admin` | `npm audit`（high 以上で失敗）、oxlint、Vitest、型チェックとビルド |
 
-同じブランチに新しい push があると、古い実行はキャンセルされます。
+同じブランチに新しい push があると、古い実行はキャンセルされます。また、コードに変更がなくても新しい脆弱性が公開されるため、毎週月曜 9:00（JST）に `main` で実行します。
+
+依存パッケージの更新は Dependabot（`.github/dependabot.yml`）が週次でプルリクエストにします。パッチ・マイナー更新は 1 つにまとめ、メジャー更新は個別に作られます。
 
 ## 開発の流れ
 
